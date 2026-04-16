@@ -1,0 +1,1 @@
+export type ApprovalHandler = (prompt: string) => Promise<boolean>;
