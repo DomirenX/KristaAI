@@ -38,7 +38,8 @@ export class QueryEngine {
 
     yield { type: 'status', message: 'Thinking...' };
 
-    const modelResponse = await this.model.complete(modelMessages);
+    const tools = this.toolRegistry.toModelTools();
+    const modelResponse = await this.model.complete(modelMessages, tools);
 
     if (modelResponse.type === 'text') {
       this.session.messages.push({
@@ -94,17 +95,26 @@ export class QueryEngine {
 
     yield { type: 'tool_result', tool: tool.name, result: result.output };
 
-    const followup = `Tool ${tool.name} returned:\n${result.output}`;
+    const followupMessages: Message[] = [
+      { role: 'system', content: contextText },
+      ...this.session.messages,
+    ];
+
+    const followupResponse = await this.model.complete(followupMessages, tools);
+
+    const finalText = followupResponse.type === 'text'
+      ? followupResponse.text
+      : `[Tool called: ${followupResponse.toolName}]`;
 
     this.session.messages.push({
       role: 'assistant',
-      content: followup,
+      content: finalText,
     });
 
     this.session.updatedAt = new Date().toISOString();
     await this.sessionStore.save(this.session);
 
-    yield { type: 'final', message: followup };
+    yield { type: 'final', message: finalText };
   }
 
   getState(): SessionState {

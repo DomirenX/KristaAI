@@ -16,9 +16,11 @@ TOKENIZER_PATH = ROOT / "training" / "tokenizer" / "artifacts" / "tokenizer.json
 
 
 def get_device(config: TrainConfig) -> str:
-    if config.device == "cuda" and torch.cuda.is_available():
+    if config.device != "cpu":
+        return config.device
+    if torch.cuda.is_available():
         return "cuda"
-    if config.device == "mps" and torch.backends.mps.is_available():
+    if torch.backends.mps.is_available():
         return "mps"
     return "cpu"
 

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { QwenProvider } from '../models/qwen-provider.js';
+import { LocalProvider } from '../models/local-provider.js';
 import { ToolRegistry } from '../tools/registry.js';
 import { ReadFileTool } from '../tools/builtin/read-file-tool.js';
 import { WriteFileTool } from '../tools/builtin/write-file-tool.js';
@@ -31,7 +31,7 @@ export async function runCli() {
   registry.register(new GlobTool());
   registry.register(new GrepTool());
 
-  const model = new QwenProvider();
+  const model = new LocalProvider();
   const policy = new BasicPermissionPolicy();
   const sessionStore = new SessionStore();
   const contextManager = new ContextManager();
